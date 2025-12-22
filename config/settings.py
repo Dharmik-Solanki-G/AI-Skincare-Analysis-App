@@ -13,33 +13,51 @@ load_dotenv()
 class Config:
     """Main configuration class"""
     
-    # API Configuration
-    OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
-    OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
+    # Ollama Configuration (Local LLM)
+    OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://localhost:11434')
+    OLLAMA_PRIMARY_MODEL = os.getenv('OLLAMA_PRIMARY_MODEL', 'minicpm-v:8b')
+    OLLAMA_BACKUP_MODELS = []  # Removed non-existent models
+    OLLAMA_TIMEOUT = int(os.getenv('OLLAMA_TIMEOUT', '600'))  # Increased to 10 minutes for Llama 3.1
+    OLLAMA_TEMPERATURE = float(os.getenv('OLLAMA_TEMPERATURE', '0.3'))  # Slightly higher for creativity
+    OLLAMA_MAX_TOKENS = int(os.getenv('OLLAMA_MAX_TOKENS', '16000'))  # Doubled for longer responses
     
-    # AI Models (Primary and Backup)
-    PRIMARY_MODEL = os.getenv('PRIMARY_MODEL', 'deepseek/deepseek-r1-0528:free')
-    BACKUP_MODEL_1 = os.getenv('BACKUP_MODEL_1', 'google/gemini-2.5-flash')
-    BACKUP_MODEL_2 = os.getenv('BACKUP_MODEL_2', 'anthropic/claude-3.5-sonnet')
-    
-    # Model-specific configurations
-    MODEL_CONFIGS = {
-        'deepseek/deepseek-r1-0528:free': {
-            'max_tokens': 6000,
-            'temperature': 0.1,
-            'timeout': 90
+    # Ollama Model Configurations
+    OLLAMA_MODEL_CONFIGS = {
+        'minicpm-v:8b': {
+            'max_tokens': 16000,
+            'temperature': 0.3,
+            'timeout': 180,
+            'context_length': 8192,
+            'supports_vision': True,
+            'description': 'MiniCPM-V 2.6 - Best OCR and detail detection for dermatology'
         },
-        'google/gemini-2.5-flash': {
-            'max_tokens': 8000,
-            'temperature': 0.2,
-            'timeout': 90
+        'qwen2.5-vl:7b': {
+            'max_tokens': 16000,
+            'temperature': 0.3,
+            'timeout': 180,
+            'context_length': 8192,
+            'supports_vision': True,
+            'description': 'Qwen 2.5 VL - Medical fine-tuned with structured output'
         },
-        'anthropic/claude-3.5-sonnet': {
-            'max_tokens': 8000,
-            'temperature': 0.2,
-            'timeout': 90
+        'llama3.2-vision:11b': {
+            'max_tokens': 16000,
+            'temperature': 0.3,
+            'timeout': 180,
+            'context_length': 8192,
+            'supports_vision': True,
+            'description': 'Llama 3.2 Vision - Strong reasoning capabilities'
+        },
+        'llava-llama3:8b': {
+            'max_tokens': 16000,
+            'temperature': 0.3,
+            'timeout': 180,
+            'context_length': 4096,
+            'supports_vision': True,
+            'description': 'LLaVA-Llama3 - Reliable vision-language model'
         }
     }
+    
+
     
     # Image Processing Configuration
     MAX_IMAGE_SIZE = int(os.getenv('MAX_IMAGE_SIZE', 10485760))  # 10MB
@@ -70,6 +88,49 @@ class Config:
     DEFAULT_SKIN_TYPE = ["Normal"]
     DEFAULT_AGE_RANGE = "23-27"
     DEFAULT_GENDER = "Female"
+
+class UIConfig:
+    """UI-specific configuration"""
+    
+    # Color scheme
+    PRIMARY_COLOR = "#FF6B6B"
+    SECONDARY_COLOR = "#4ECDC4"
+    BACKGROUND_COLOR = "#F7F7F7"
+    TEXT_COLOR = "#2C3E50"
+    
+    # Section icons - Updated to match new prompt structure
+    SECTION_ICONS = {
+        "EXECUTIVE SUMMARY": "📊",
+        "Executive Summary": "📊",
+        "DETAILED PROBLEM IDENTIFICATION": "🔍",
+        "Problem Identification": "🔍", 
+        "Detailed Problem Identification": "🔍",
+        "COMPREHENSIVE PRODUCT RECOMMENDATIONS": "🧴",
+        "Product Recommendations": "🧴",
+        "Comprehensive Product Recommendations": "🧴",
+        "PERSONALIZED ROUTINE ARCHITECTURE": "🗓️",
+        "Personalized Routine Architecture": "🗓️",
+        "Routine Architecture": "🗓️",
+        "REALISTIC IMPROVEMENT TIMELINE": "⏱️",
+        "Improvement Timeline": "⏱️",
+        "Realistic Improvement Timeline": "⏱️",
+        "LIFESTYLE INTEGRATION PROTOCOLS": "🌟",
+        "Lifestyle Integration": "🌟",
+        "Lifestyle Integration Protocols": "🌟",
+        "SAFETY PROTOCOLS & MONITORING": "⚠️",
+        "Safety Protocols": "⚠️",
+        "Safety Protocols & Monitoring": "⚠️"
+    }
+    
+    # Coordinate validation
+    MIN_COORDINATE_DISTANCE = 20  # Minimum distance between coordinates
+    COORDINATE_BOUNDARY_MARGIN = 50  # Margin from image edges
+    
+    # Analysis quality thresholds
+    HIGH_CONFIDENCE_THRESHOLD = 0.8
+    MEDIUM_CONFIDENCE_THRESHOLD = 0.6
+    LOW_CONFIDENCE_THRESHOLD = 0.4
+
 
 class FacialRegions:
     """Ultra-detailed facial regions with 478 MediaPipe landmarks"""

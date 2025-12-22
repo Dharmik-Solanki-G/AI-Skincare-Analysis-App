@@ -445,66 +445,49 @@ Begin your comprehensive analysis now, ensuring every identified skin issue incl
 
 **REMEMBER**: Only diagnose what you can CLEARLY see. Conservative, accurate diagnosis is better than over-diagnosis.
 
-## CRITICAL RESPONSE FORMAT REQUIREMENTS
+## RESPONSE FORMAT - BEGIN ANALYSIS NOW
 
-🚨 MANDATORY FORMAT - DO NOT DEVIATE FROM THIS STRUCTURE 🚨
-
-Your response MUST start with this EXACT text (copy exactly):
+START YOUR RESPONSE IMMEDIATELY WITH:
 
 ### 1. EXECUTIVE SUMMARY
 
-Then provide your executive summary content.
-
-Next, you MUST include this EXACT header:
+(Then write the executive summary content)
 
 ### 2. DETAILED PROBLEM IDENTIFICATION
 
-Then provide your problem identification content.
-
-Next, you MUST include this EXACT header:
+(Then write the problem identification with coordinates)
 
 ### 3. COMPREHENSIVE PRODUCT RECOMMENDATIONS
 
-Then provide your product recommendations.
-
-Continue with these EXACT headers in order:
+(Then write specific product recommendations)
 
 ### 4. PERSONALIZED ROUTINE ARCHITECTURE
 
+(Then write the routine)
+
 ### 5. REALISTIC IMPROVEMENT TIMELINE
+
+(Then write the timeline)
 
 ### 6. LIFESTYLE INTEGRATION PROTOCOLS
 
+(Then write lifestyle recommendations)
+
 ### 7. SAFETY PROTOCOLS & MONITORING
 
-🚨 CRITICAL REQUIREMENTS:
-- Start IMMEDIATELY with "### 1. EXECUTIVE SUMMARY" 
+(Then write safety protocols)
+
+CRITICAL RULES:
+- BEGIN with "### 1. EXECUTIVE SUMMARY" - NO introduction, NO acknowledgment
 - Use EXACTLY "### X. SECTION NAME" format
-- Do NOT add any text before the first section header
-- Do NOT modify the section names
-- Each section MUST have this exact format
+- Include ALL 7 sections in order
+- Provide DETAILED analysis (aim for 8000-15000 characters total)
+- Extract 3-6 coordinates with [LANDMARK_INDEX, CONDITION, SEVERITY, CONFIDENCE] format
+- Be SPECIFIC with product names, brands, and prices in Indian Rupees
+- Use bullet points for clarity
+- NO generic responses - analyze THIS specific image
 
-🚨 BREVITY REQUIREMENTS:
-- Keep ALL responses SHORT and CONCISE
-- Use bullet points, NOT paragraphs
-- Maximum 1-2 sentences per point
-- NO long explanations or detailed descriptions
-- Focus on ESSENTIAL information only
-
-🚨 ABSOLUTELY FORBIDDEN:
-- NO WALL OF TEXT - Structure your response properly
-- NO PARAGRAPH FORMAT - Use bullet points only
-- NO MIXING SECTIONS - Keep sections separate and clear
-- NO EXTRA TEXT - Stick to the required format exactly
-
-🚨 PRODUCT RECOMMENDATION REQUIREMENTS:
-- MUST use the exact emoji format (💰 **Price**: ₹XXX)
-- MUST include full product names with brands
-- MUST specify Indian retailers (Nykaa, Amazon, etc.)
-- MUST provide step-by-step usage instructions
-- NO generic recommendations - be specific to skin analysis
-
-FAILURE TO FOLLOW THIS FORMAT WILL RESULT IN DISPLAY ERRORS.
+BEGIN YOUR ANALYSIS NOW:
 """
     
     def get_prompt(self) -> str:

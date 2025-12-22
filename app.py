@@ -59,6 +59,33 @@ class SkinAIAnalyzer:
         # Render user profile form
         user_context = self.ui_components.render_user_profile_form()
         
+        # Display Ollama status in sidebar
+        with st.sidebar:
+            st.markdown("---")
+            st.markdown("### 🤖 AI Engine Status")
+            
+            ollama_status = self.ai_engine.validate_api_key()
+            if ollama_status:
+                st.success("✅ Ollama Running")
+                try:
+                    available_models = self.ai_engine.ollama_engine.list_available_models()
+                    if available_models:
+                        st.info(f"📦 Available Models: {len(available_models)}")
+                        with st.expander("View Models"):
+                            for model in available_models:
+                                st.text(f"• {model}")
+                    else:
+                        st.warning("⚠️ No models downloaded")
+                        st.info("Download: `ollama pull minicpm-v:8b`")
+                except:
+                    pass
+            else:
+                st.error("❌ Ollama Not Running")
+                st.info("Start: `ollama serve`")
+                st.info("Download model: `ollama pull minicpm-v:8b`")
+            
+            st.caption(f"Primary Model: {self.config.OLLAMA_PRIMARY_MODEL}")
+        
         # Main content
         st.markdown("## 📸 Upload Your Photo")
         st.markdown("**Please upload a clear, well-lit facial photo for ultra-detailed analysis**")
@@ -194,6 +221,73 @@ class SkinAIAnalyzer:
             padding: {self.ui_config.PADDING_MEDIUM};
             border-radius: 8px;
         }}
+        
+        /* === DARK MODE OVERRIDE === */
+        .stApp {{
+            background: #1a1a2e !important;
+        }}
+        .main {{
+            background-color: #16213e !important;
+        }}
+        h1, h2, h3, h4, h5, h6 {{
+            color: #ffffff !important;
+        }}
+        p, span, label, div {{
+            color: #e0e0e0 !important;
+        }}
+        .stMarkdown {{
+            color: #ffffff !important;
+        }}
+        .stMarkdown p {{
+            color: #e0e0e0 !important;
+        }}
+        .stMarkdown li {{
+            color: #e0e0e0 !important;
+        }}
+        .stDataFrame {{
+            background-color: #1f1f3d !important;
+        }}
+        .stDataFrame th {{
+            background-color: #2d2d5a !important;
+            color: #ffffff !important;
+        }}
+        .stDataFrame td {{
+            background-color: #1f1f3d !important;
+            color: #e0e0e0 !important;
+        }}
+        code {{
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+        }}
+        pre {{
+            background-color: #2d2d2d !important;
+            color: #00ff00 !important;
+        }}
+        .stCode {{
+            background-color: #2d2d2d !important;
+        }}
+        .stCode code {{
+            color: #00ff00 !important;
+        }}
+        /* Sidebar dark mode */
+        section[data-testid="stSidebar"] {{
+            background-color: #0f0f23 !important;
+        }}
+        section[data-testid="stSidebar"] * {{
+            color: #ffffff !important;
+        }}
+        section[data-testid="stSidebar"] .stSelectbox label {{
+            color: #ffffff !important;
+        }}
+        section[data-testid="stSidebar"] .stMultiSelect label {{
+            color: #ffffff !important;
+        }}
+        section[data-testid="stSidebar"] .stSlider label {{
+            color: #ffffff !important;
+        }}
+        section[data-testid="stSidebar"] h3 {{
+            color: #00ff00 !important;
+        }}
         </style>
         """, unsafe_allow_html=True)
     
@@ -213,10 +307,13 @@ class SkinAIAnalyzer:
             
             # Analysis button
             if st.button("🔬 Start Ultra-Detailed Analysis", type="primary", use_container_width=True):
-                # Check API key
+                # Check Ollama availability
                 if not self.ai_engine.validate_api_key():
-                    st.error("❌ API key not found! Please set OPENROUTER_API_KEY in your .env file")
-                    st.info("Create a .env file with: OPENROUTER_API_KEY=your_api_key_here")
+                    st.error("❌ Ollama not running! Please start Ollama service")
+                    st.info("**Steps to fix:**")
+                    st.code("1. Start Ollama: ollama serve", language="bash")
+                    st.code("2. Download model: ollama pull minicpm-v:8b", language="bash")
+                    st.info("After starting Ollama, refresh this page and try again.")
                     return
                 
                 # Run analysis
@@ -282,43 +379,87 @@ class SkinAIAnalyzer:
             logger.error(f"Analysis error: {str(e)}")
     
     def _display_analysis_results(self, analysis_results: Dict[str, Any], original_image):
-        """Display analysis results in professional format"""
+        """Display analysis results with 3 images and full text output"""
         try:
             # Display metrics
             self.ui_components.render_metrics(analysis_results)
             
-            # Display annotated image
-            if analysis_results['coordinates']:
-                annotated_image = self.visual_annotator.create_annotated_image(
-                    original_image, analysis_results['coordinates'], analysis_results.get('landmark_data')
-                )
-                
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.markdown("### Original Image")
-                    st.image(original_image, width=400)
-                
-                with col2:
-                    st.markdown("### Enhanced Analysis")
+            # === 3 IMAGES: Original, Annotated, Face Mesh ===
+            st.markdown("---")
+            st.markdown("## 📸 Analysis Images")
+            
+            col1, col2, col3 = st.columns(3)
+            
+            # Image 1: Original
+            with col1:
+                st.markdown("### 1️⃣ Original")
+                st.image(original_image, width=400)
+            
+            # Image 2: Annotated with problem markers
+            with col2:
+                st.markdown("### 2️⃣ Problems Found")
+                if analysis_results.get('coordinates'):
+                    annotated_image = self.visual_annotator.create_annotated_image(
+                        original_image, analysis_results['coordinates']
+                    )
                     st.image(annotated_image, width=400)
+                else:
+                    st.image(original_image, width=400)
+                    st.info("No problems detected")
+            
+            # Image 3: Face mesh overlay
+            with col3:
+                st.markdown("### 3️⃣ Face Mesh")
+                mesh_image = self.visual_annotator.create_face_mesh_image(original_image)
+                st.image(mesh_image, width=400)
+            
+            # === DIAGNOSTIC OUTPUT (MiniCPM-V) ===
+            st.markdown("---")
+            st.markdown("## 🔬 Diagnostic Results")
+            
+            if 'diagnostic' in analysis_results:
+                st.markdown("### Stage 1: Problem Detection (MiniCPM-V)")
+                diagnostic_text = analysis_results['diagnostic']
                 
-                # Display coordinate legend
-                self.ui_components.render_coordinate_legend(analysis_results['coordinates'])
+                # Display raw diagnostic in code block
+                st.code(diagnostic_text, language=None)
+                
+                # Create table from coordinates
+                if analysis_results.get('coordinates'):
+                    st.markdown("### Detected Problems:")
+                    legend_df = self.visual_annotator.create_legend_dataframe(analysis_results['coordinates'])
+                    if not legend_df.empty:
+                        st.dataframe(legend_df, use_container_width=True, hide_index=True)
             
-            # Display analysis sections
-            st.markdown("### 📋 Detailed Analysis Report")
-            formatted_analysis = self.text_formatter.format_analysis_text(analysis_results['analysis'])
-            self.ui_components.render_analysis_sections(formatted_analysis)
+            # === TREATMENT PLAN (DeepSeek R1) ===
+            st.markdown("---")
+            st.markdown("## 💊 Treatment Plan")
             
-            # Display MediaPipe details
-            self.ui_components.render_mediapipe_details(analysis_results.get('landmark_data'))
-            
-            # Display analysis quality metrics
-            self.ui_components.render_analysis_quality_metrics(analysis_results)
+            if 'treatment' in analysis_results and analysis_results['treatment']:
+                st.markdown("### Stage 2: Recommendations (DeepSeek R1)")
+                treatment_text = analysis_results['treatment']
+                
+                # Clean DeepSeek thinking tags
+                if '<think>' in treatment_text:
+                    treatment_text = treatment_text.split('</think>')[-1].strip()
+                
+                # Display treatment plan
+                st.markdown(treatment_text)
+            else:
+                st.warning("Treatment plan not available")
             
         except Exception as e:
-            st.error(f"❌ Results display error: {str(e)}")
+            st.error(f"❌ Display error: {str(e)}")
             logger.error(f"Results display error: {str(e)}")
+            
+            # Emergency fallback - show raw data
+            st.markdown("### Emergency Fallback - Raw Data:")
+            if 'diagnostic' in analysis_results:
+                st.text("Diagnostic:")
+                st.text(analysis_results['diagnostic'])
+            if 'treatment' in analysis_results:
+                st.text("Treatment:")
+                st.text(analysis_results['treatment'][:2000])
     
     def _format_user_context(self, user_context: Dict[str, Any]) -> str:
         """Format user context for AI analysis"""

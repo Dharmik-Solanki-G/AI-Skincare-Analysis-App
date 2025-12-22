@@ -24,18 +24,31 @@ class MediaPipeFaceAnalyzer:
     
     def __init__(self):
         self.available = MEDIAPIPE_AVAILABLE
+        self.facial_regions = FacialRegions()
+        
         if self.available:
-            self.mp_face_mesh = mp.solutions.face_mesh
-            self.face_mesh = self.mp_face_mesh.FaceMesh(
-                static_image_mode=True,
-                max_num_faces=Config.MEDIAPIPE_MAX_FACES,
-                refine_landmarks=True,
-                min_detection_confidence=Config.MEDIAPIPE_CONFIDENCE
-            )
-            self.facial_regions = FacialRegions()
-            logging.info("MediaPipe Face Analyzer initialized successfully")
-        else:
-            logging.error("MediaPipe not available. Face analysis will use fallback methods.")
+            try:
+                # Check if solutions module exists (older MediaPipe versions)
+                if hasattr(mp, 'solutions'):
+                    self.mp_face_mesh = mp.solutions.face_mesh
+                    self.face_mesh = self.mp_face_mesh.FaceMesh(
+                        static_image_mode=True,
+                        max_num_faces=Config.MEDIAPIPE_MAX_FACES,
+                        refine_landmarks=True,
+                        min_detection_confidence=Config.MEDIAPIPE_CONFIDENCE
+                    )
+                    logging.info("MediaPipe Face Analyzer initialized successfully")
+                else:
+                    # MediaPipe 0.10+ doesn't have solutions module in the same way
+                    # For now, disable MediaPipe and use fallback
+                    logging.warning("MediaPipe 0.10+ detected - using fallback landmark detection")
+                    self.available = False
+            except Exception as e:
+                logging.error(f"MediaPipe initialization failed: {str(e)}")
+                self.available = False
+        
+        if not self.available:
+            logging.info("Using fallback face analysis methods (no MediaPipe)")
     
     def detect_face_landmarks(self, image: Image.Image) -> Optional[Dict[str, Any]]:
         """

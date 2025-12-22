@@ -1,0 +1,33 @@
+"""
+Stage 1: Diagnostic Prompt - SIMPLIFIED for consistent output
+"""
+
+DIAGNOSTIC_PROMPT = """Analyze this face image for skin problems.
+
+For EACH problem you find, output EXACTLY in this format:
+[REGION, PROBLEM, SEVERITY, CONFIDENCE]
+
+REGIONS:
+FOREHEAD_CENTER, FOREHEAD_LEFT, FOREHEAD_RIGHT
+LEFT_CHEEK_UPPER, LEFT_CHEEK_LOWER
+RIGHT_CHEEK_UPPER, RIGHT_CHEEK_LOWER
+NOSE_TIP, NOSE_BRIDGE
+LEFT_EYE_AREA, RIGHT_EYE_AREA
+CHIN, LEFT_JAW, RIGHT_JAW
+
+PROBLEMS:
+ACNE, REDNESS, DARK_SPOTS, OILINESS, DRYNESS, LARGE_PORES, DARK_CIRCLES, FINE_LINES
+
+SEVERITY: 1-5 (1=mild, 5=severe)
+CONFIDENCE: 0.5-1.0 (0.5=unsure, 1.0=certain)
+
+EXAMPLE OUTPUT:
+[LEFT_CHEEK_UPPER, ACNE, 4, 0.9]
+[RIGHT_CHEEK_LOWER, ACNE, 3, 0.85]
+[FOREHEAD_CENTER, OILINESS, 2, 0.75]
+
+Analyze this image now and output the coordinates:
+"""
+
+def get_diagnostic_prompt() -> str:
+    return DIAGNOSTIC_PROMPT
